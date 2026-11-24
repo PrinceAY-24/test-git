@@ -1,0 +1,7 @@
+CODE-0001,Widget,12.50
+CODE-0002,Gadget,7.25
+CODE-0003,Doohickey,
+bad line without commas
+CODE-0004,Thingamajig,19.99
+
+CODE-0005,Sprocket,3.10

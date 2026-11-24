@@ -1,0 +1,15 @@
+{
+    "sqltools.connections": [
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "grade_tracker",
+            "database": "grade_tracker",
+            "username": "postgres"
+        }
+    ],
+    "python.terminal.useEnvFile": true
+}

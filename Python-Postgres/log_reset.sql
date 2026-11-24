@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS log_rejected_lines, log_entries, log_ingest_runs;

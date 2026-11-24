@@ -1,0 +1,24 @@
+# Sample application log. Lines starting with # are comments.
+2026-11-15 08:00:01 | INFO | auth | Service started
+2026-11-15 08:00:05 | INFO | auth | Login successful for user 17
+2026-11-15 08:00:09 | WARNING | payments | Payment retry 2 of 3 for order 5521
+2026-11-15 08:00:12 | ERROR | payments | Card declined | code=51 | order 5521
+
+2026-11-15 08:01:02 | WARN | search | Slow query took 2.4s
+2026-11-15 08:01:30 | info | api-gateway | Request GET /students 200
+2026-11-15 08:02:00 | VERBOSE | auth | Token refreshed
+2026-13-45 08:02:10 | INFO | auth | Impossible date
+2026-11-15 08:02:20 | INFO | auth
+this line is just free text
+2026-11-15 08:03:00 | INFO |  | Missing service name
+2026-11-15 08:03:10 | CRITICAL | scheduler | Job queue stalled for 300 seconds
+2026-11-15 08:00:05 | INFO | auth | Login successful for user 17
+2026-11-15 08:04:00 | INFO | search | Query ok
+2026-11-15 08:04:01 | DEBUG | search | Cache hit ratio 0.93
+    2026-11-15 08:05:00 | INFO | auth | Indented line is still fine
+2026-11-15 08:05:30 | ERROR | API-Gateway | Upstream timeout after 30s
+2026-11-15 24:00:00 | INFO | auth | Hour 24 does not exist
+2026-11-15 08:06:00 | ERROR | payments | Refund failed: customer said "no, thanks" | retry later
+2026-11-15 08:10:00 | INFO | auth | Logout user 17
+2026-11-15 08:10:05 | ERROR | search | Index rebuild failed
+# end of file
