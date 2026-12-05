@@ -1,16 +1,22 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Query, Request, Response
 
 from app import store
-from app.dependencies import NOT_FOUND, ExistingDevice
+from app.dependencies import CONFLICT, NOT_FOUND, ExistingDevice
 from app.enums import DeviceStatus, SensorType, SortField, SortOrder
-from app.schemas import DeviceCreate, DevicePatch
+from app.schemas import (
+    DeviceCreate,
+    DeviceList,
+    DevicePatch,
+    DeviceRead,
+    DeviceSummary,
+)
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 
 
-@router.get("")
+@router.get("", response_model=DeviceList)
 def list_devices(
     status: Annotated[list[DeviceStatus] | None, Query()] = None,
     sensor_type: SensorType | None = None,
@@ -55,46 +61,47 @@ def list_devices(
 
 
 # Fixed paths must come BEFORE "/{device_id}".
-@router.get("/summary")
+@router.get("/summary", response_model=DeviceSummary)
 def devices_summary():
+    devices = store.all_devices()
     by_status = {}
-    for device in store.all_devices():
+    for device in devices:
         by_status[device["status"]] = by_status.get(device["status"], 0) + 1
-    return {"total": len(store.all_devices()), "by_status": by_status}
+    return {"total": len(devices), "by_status": by_status}
 
 
-@router.get("/{device_id}", responses=NOT_FOUND)
+@router.get("/{device_id}", response_model=DeviceRead, responses=NOT_FOUND)
 def get_device(device: ExistingDevice):
     return device
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, response_model=DeviceRead, responses=CONFLICT)
 def create_device(device: DeviceCreate, request: Request, response: Response):
-    data = device.model_dump(mode="json")
-    if store.name_exists(data["name"]):
-        raise HTTPException(
-            status_code=409,
-            detail=f"A device named '{data['name']}' already exists",
-        )
-
-    new_device = store.create_device(data)
+    new_device = store.create_device(device.model_dump(mode="json"))
     response.headers["Location"] = str(
         request.url_for("get_device", device_id=new_device["id"])
     )
     return new_device
 
 
-@router.put("/{device_id}", responses=NOT_FOUND)
+@router.put(
+    "/{device_id}",
+    response_model=DeviceRead,
+    responses={**NOT_FOUND, **CONFLICT},
+)
 def replace_device(device: ExistingDevice, new_data: DeviceCreate):
     return store.replace_device(device["id"], new_data.model_dump(mode="json"))
 
 
-@router.patch("/{device_id}", responses=NOT_FOUND)
+@router.patch(
+    "/{device_id}",
+    response_model=DeviceRead,
+    responses={**NOT_FOUND, **CONFLICT},
+)
 def update_device(device: ExistingDevice, changes: DevicePatch):
-    updates = changes.model_dump(mode="json", exclude_unset=True)
-    if not updates:
-        raise HTTPException(status_code=400, detail="No fields to update")
-    return store.update_device(device["id"], updates)
+    return store.update_device(
+        device["id"], changes.model_dump(mode="json", exclude_unset=True)
+    )
 
 
 @router.delete("/{device_id}", status_code=204, responses=NOT_FOUND)
@@ -103,6 +110,6 @@ def delete_device(device: ExistingDevice):
     return Response(status_code=204)
 
 
-@router.post("/{device_id}/heartbeat", responses=NOT_FOUND)
+@router.post("/{device_id}/heartbeat", response_model=DeviceRead, responses=NOT_FOUND)
 def heartbeat(device: ExistingDevice):
     return store.update_device(device["id"], {"status": DeviceStatus.online.value})
