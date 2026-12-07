@@ -14,5 +14,5 @@ def list_sensor_types():
 
 @router.get("/{sensor_type}/devices", response_model=SensorTypeDevices)
 def devices_by_sensor_type(sensor_type: SensorType):
-    items = [d for d in store.all_devices() if d["sensor_type"] == sensor_type.value]
+    items = store.devices_by_sensor_type(sensor_type.value)
     return {"sensor_type": sensor_type, "count": len(items), "items": items}

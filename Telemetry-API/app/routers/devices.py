@@ -31,44 +31,30 @@ def list_devices(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    items = store.all_devices()
-
-    if status:
-        wanted = [s.value for s in status]
-        items = [d for d in items if d["status"] in wanted]
-    if sensor_type is not None:
-        items = [d for d in items if d["sensor_type"] == sensor_type.value]
-    if location is not None:
-        items = [d for d in items if d["location"].lower() == location.lower()]
-    if search is not None:
-        needle = search.lower()
-        items = [d for d in items if needle in d["name"].lower()]
-    if name_prefix is not None:
-        prefix = name_prefix.lower()
-        items = [d for d in items if d["name"].lower().startswith(prefix)]
-
-    items.sort(key=lambda d: d[sort_by.value], reverse=(order == SortOrder.desc))
-
-    total = len(items)
-    page = items[offset:offset + limit]
+    items, total = store.search_devices(
+        statuses=[s.value for s in status] if status else None,
+        sensor_type=sensor_type.value if sensor_type is not None else None,
+        location=location,
+        search=search,
+        name_prefix=name_prefix,
+        sort_by=sort_by.value,
+        descending=(order == SortOrder.desc),
+        limit=limit,
+        offset=offset,
+    )
     return {
         "total": total,
         "limit": limit,
         "offset": offset,
-        "count": len(page),
-        "items": page,
+        "count": len(items),
+        "items": items,
     }
 
 
 # Fixed paths must come BEFORE "/{device_id}".
 @router.get("/summary", response_model=DeviceSummary)
 def devices_summary():
-    devices = store.all_devices()
-    by_status = {}
-    for device in devices:
-        by_status[device["status"]] = by_status.get(device["status"], 0) + 1
-    return {"total": len(devices), "by_status": by_status}
-
+    return store.devices_summary()
 
 @router.get("/{device_id}", response_model=DeviceRead, responses=NOT_FOUND)
 def get_device(device: ExistingDevice):

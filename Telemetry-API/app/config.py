@@ -2,7 +2,7 @@ from app.enums import SensorType
 
 APP_TITLE = "Device Telemetry API"
 APP_DESCRIPTION = "Receives, stores and serves sensor status metrics."
-APP_VERSION = "0.5.0"
+APP_VERSION = "0.6.0"
 
 # Plausible measuring range per sensor type, as (lowest, highest).
 # These numbers are our own choice for this project, not a standard.

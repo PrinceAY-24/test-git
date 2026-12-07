@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.config import APP_TITLE, APP_VERSION
 from app.enums import SensorType
+from app import store
 
 router = APIRouter(tags=["system"])
 
@@ -14,6 +15,12 @@ def read_root():
 @router.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@router.get("/health/ready")
+def ready():
+    store.ping()
+    return {"status": "ready", "database": "ok"}
 
 
 @router.get("/about")

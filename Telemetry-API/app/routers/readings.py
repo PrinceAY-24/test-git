@@ -54,17 +54,14 @@ def list_readings(
     newest_first: bool = True,
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
 ):
-    items = store.readings_for(device["id"])
-
-    if min_value is not None:
-        items = [r for r in items if r["value"] >= min_value]
-    if max_value is not None:
-        items = [r for r in items if r["value"] <= max_value]
-
-    items.sort(key=lambda r: r["recorded_at"], reverse=newest_first)
-
-    page = items[:limit]
-    return {"device_id": device["id"], "count": len(page), "items": page}
+    items = store.list_readings(
+        device["id"],
+        min_value=min_value,
+        max_value=max_value,
+        newest_first=newest_first,
+        limit=limit,
+    )
+    return {"device_id": device["id"], "count": len(items), "items": items}
 
 
 @router.post("", status_code=201, response_model=ReadingRead)
@@ -97,29 +94,21 @@ def add_readings_batch(device: ExistingDevice, batch: ReadingBatch):
             details=problems,
         )
 
-    saved = store.add_readings(
+    accepted = store.add_readings(
         device["id"], [item.model_dump() for item in batch.readings]
     )
-    return {"device_id": device["id"], "accepted": len(saved)}
+    return {"device_id": device["id"], "accepted": accepted}
 
 
 # Fixed paths first, in case a "/{reading_id}" route is added later.
 @router.get("/latest", response_model=ReadingRead)
 def latest_reading(device: ExistingDevice):
-    items = store.readings_for(device["id"])
-    if not items:
+    reading = store.latest_reading(device["id"])
+    if reading is None:
         raise NoReadings(device["id"])
-    return max(items, key=lambda r: r["recorded_at"])
+    return reading
 
 
 @router.get("/stats", response_model=ReadingStats)
 def reading_stats(device: ExistingDevice):
-    values = [r["value"] for r in store.readings_for(device["id"])]
-    if not values:
-        return {"count": 0, "min": None, "max": None, "average": None}
-    return {
-        "count": len(values),
-        "min": min(values),
-        "max": max(values),
-        "average": round(sum(values) / len(values), 2),
-    }
+    return store.reading_stats(device["id"])
